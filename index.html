@@ -1,0 +1,310 @@
+
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>欧洲历史大冒险 | European History Quest</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:linear-gradient(135deg,#101b36,#253e63);color:#fff;min-height:100vh;padding:20px}
+.container{max-width:850px;margin:auto}
+header{text-align:center;padding:25px 10px}
+h1{font-size:clamp(27px,5vw,42px);margin:5px}
+.subtitle{color:#cbd9f0}
+button{cursor:pointer;border:0;border-radius:12px;padding:12px 18px;font-size:16px;font-weight:bold}
+.lang{background:#fff;color:#172744;margin:3px}
+.panel{background:#ffffff12;border:1px solid #ffffff30;border-radius:18px;padding:20px;margin:15px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+.stage{background:#f4f6fc;color:#172744;text-align:left;min-height:100px}
+.stage:disabled{opacity:.4;cursor:not-allowed}
+.stage small{display:block;margin-top:8px;color:#53627a}
+.primary{background:#ffc857;color:#172744}
+.secondary{background:#dce7fa;color:#172744}
+.question{font-size:22px;line-height:1.5}
+.option{display:block;width:100%;text-align:left;background:#f3f5fb;color:#172744;margin:10px 0;line-height:1.4}
+.option:hover{background:#dce7fa}
+.option:disabled{cursor:default}
+.correct{background:#b9f3cc!important}
+.wrong{background:#ffc5c5!important}
+.topline{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.progress{height:10px;background:#ffffff30;border-radius:10px;overflow:hidden;margin:15px 0}
+.bar{height:100%;background:#ffc857;width:0%;transition:.3s}
+.hidden{display:none}
+.muted{color:#cbd9f0}
+.explain{background:#ffffff15;border-radius:12px;padding:14px;line-height:1.6;margin:14px 0}
+footer{text-align:center;color:#b9c8df;font-size:13px;padding:20px}
+</style>
+</head>
+<body>
+<div class="container">
+<header>
+<div>
+<button class="lang" onclick="setLang('zh')">简体中文</button>
+<button class="lang" onclick="setLang('en')">English</button>
+</div>
+<h1 id="title">欧洲历史大冒险</h1>
+<p class="subtitle" id="subtitle">从中世纪到工业革命 · 历史闯关挑战</p>
+</header>
+
+<section id="home" class="panel">
+<h2 id="welcome">欢迎来到欧洲历史大冒险！</h2>
+<p id="intro">通过9个历史关卡，探索欧洲历史。每关4道题，答对问题获得星星！</p>
+<div class="topline">
+<strong id="progressText">总体进度：0 / 9</strong>
+<strong id="starText">⭐ 0</strong>
+</div>
+<div class="progress"><div class="bar" id="totalBar"></div></div>
+<div class="grid" id="stages"></div>
+<div class="topline" style="margin-top:18px">
+<button class="secondary" onclick="showWrong()" id="wrongBtn">错题本</button>
+<button class="secondary" onclick="resetGame()" id="resetBtn">重置进度</button>
+</div>
+</section>
+
+<section id="quiz" class="panel hidden">
+<div class="topline">
+<strong id="stageName"></strong>
+<strong id="questionCount"></strong>
+</div>
+<div class="progress"><div class="bar" id="questionBar"></div></div>
+<h2 class="question" id="question"></h2>
+<div id="options"></div>
+<div id="feedback" class="explain hidden"></div>
+<button class="primary hidden" id="nextBtn" onclick="nextQuestion()">下一题</button>
+<button class="secondary" onclick="goHome()" id="homeBtn">返回关卡</button>
+</section>
+
+<section id="result" class="panel hidden">
+<h2 id="resultTitle">关卡完成！</h2>
+<h1 id="resultStars">⭐⭐⭐</h1>
+<p id="resultScore"></p>
+<p id="resultMessage"></p>
+<button class="primary" onclick="goHome()" id="resultHome">返回关卡</button>
+</section>
+
+<section id="wrongPage" class="panel hidden">
+<h2 id="wrongTitle">错题本</h2>
+<div id="wrongList"></div>
+<button class="primary" onclick="goHome()" id="wrongHome">返回关卡</button>
+</section>
+<footer>European History Quest · Learn History Through Play</footer>
+</div>
+
+<script>
+const stages=[
+{
+zh:"中世纪的小村庄",en:"Medieval Villages",
+questions:[
+["中世纪欧洲许多村庄的主要经济活动是什么？","What was the main economic activity in many medieval European villages?",["农业","工业","航空","电脑制造"],["Agriculture","Industry","Aviation","Computer manufacturing"],0,"农业是村庄居民生活和生产的基础。","Agriculture was the foundation of village life."],
+["村庄居民通常在哪里耕种？","Where did villagers usually grow crops?",["田地","工厂","机场","港口"],["Fields","Factories","Airports","Ports"],0,"农民在村庄周围的土地上种植作物。","Farmers grew crops on land around their villages."],
+["中世纪的庄园通常包括什么？","What did a medieval manor usually include?",["土地、农田和村庄","摩天大楼","铁路网络","现代购物中心"],["Land, farmland and a village","Skyscrapers","Railway networks","Modern shopping malls"],0,"庄园是中世纪农村社会的重要组成部分。","The manor was an important part of medieval rural society."],
+["中世纪村庄的生活主要依靠什么？","What did medieval village life mainly depend on?",["土地和农业","互联网","汽车工业","石油工厂"],["Land and agriculture","The internet","Car manufacturing","Oil factories"],0,"农业决定了许多村庄的经济和日常生活。","Agriculture shaped the economy and daily life of many villages."]
+]},
+{
+zh:"行会与工匠",en:"Guilds and Craftspeople",
+questions:[
+["中世纪的行会是什么？","What was a guild in the Middle Ages?",["工匠或商人的组织","军队","王室家庭","农业工具"],["An organization of craftspeople or merchants","An army","A royal family","A farming tool"],0,"行会组织同一行业的工匠或商人。","Guilds organized craftspeople or merchants in the same trade."],
+["行会通常会做什么？","What did guilds often do?",["制定行业规则","建造飞机","管理互联网","发行现代纸币"],["Set trade rules","Build airplanes","Manage the internet","Issue modern banknotes"],0,"行会会制定标准并管理行业活动。","Guilds set standards and regulated trade activities."],
+["想成为熟练工匠，学徒通常需要什么？","What did an apprentice usually need to become a skilled craftsperson?",["向师傅学习","参加电视节目","驾驶汽车","进入大学实验室"],["Learn from a master","Join a television show","Drive a car","Enter a university laboratory"],0,"学徒通过长期学习掌握手艺。","Apprentices learned skills through training."],
+["行会在城市中有什么作用？","What role did guilds play in medieval towns?",["帮助管理行业和保护成员利益","管理海洋","指挥国王","控制天气"],["Regulate trades and protect members' interests","Control the oceans","Command the king","Control the weather"],0,"行会影响了城市经济和工匠生活。","Guilds influenced town economies and craftspeople's lives."]
+]},
+{
+zh:"大饥荒",en:"The Great Famine",
+questions:[
+["欧洲大饥荒主要发生在哪个时期？","When did the Great Famine in Europe mainly occur?",["1315—1317年","1492—1494年","1789—1791年","1914—1916年"],["1315–1317","1492–1494","1789–1791","1914–1916"],0,"欧洲大饥荒主要发生在1315年至1317年。","The Great Famine mainly occurred from 1315 to 1317."],
+["大饥荒的重要原因是什么？","What was an important cause of the Great Famine?",["持续恶劣天气和农作物歉收","互联网中断","汽车数量增加","火车事故"],["Bad weather and crop failures","Internet outages","More cars","Train accidents"],0,"寒冷潮湿的天气使农业生产受到严重影响。","Cold and wet weather severely affected farming."],
+["大饥荒最直接影响了什么？","What was most directly affected by the famine?",["粮食供应","飞机制造","电话通讯","电脑生产"],["Food supplies","Aircraft manufacturing","Telephone communication","Computer production"],0,"粮食短缺使人们难以获得足够食物。","Food shortages made it difficult to obtain enough food."],
+["大饥荒说明了中世纪社会的什么问题？","What weakness of medieval society did the famine reveal?",["对农业收成的高度依赖","对汽车的依赖","对电力的依赖","对互联网的依赖"],["Heavy dependence on harvests","Dependence on cars","Dependence on electricity","Dependence on the internet"],0,"农业歉收可能迅速影响整个社会。","Poor harvests could quickly affect the whole society."]
+]},
+{
+zh:"黑死病",en:"The Black Death",
+questions:[
+["黑死病在欧洲大规模传播主要是在什么时候？","When did the Black Death spread widely through Europe?",["14世纪","10世纪","18世纪","20世纪"],["14th century","10th century","18th century","20th century"],0,"黑死病在14世纪中期严重影响欧洲。","The Black Death severely affected Europe in the mid-14th century."],
+["黑死病主要通过什么传播？","What mainly spread the Black Death?",["受感染的跳蚤和鼠类等传播途径","飞机","汽车","无线电"],["Infected fleas and other transmission routes","Airplanes","Cars","Radio"],0,"鼠疫可以通过受感染的跳蚤传播。","Plague could spread through infected fleas."],
+["黑死病对欧洲社会造成了什么影响？","What was one effect of the Black Death on European society?",["人口大量减少","人口突然翻倍","工业化立即完成","欧洲没有变化"],["A major population decline","The population suddenly doubled","Industrialization was completed immediately","Europe did not change"],0,"疾病造成严重人口损失，也影响劳动力和经济。","The disease caused major population loss and affected labor and the economy."],
+["黑死病与大饥荒是什么关系？","What is the relationship between the Black Death and the Great Famine?",["它们是不同的历史事件","它们是同一个事件","黑死病发生在古罗马","大饥荒发生在20世纪"],["They were different historical events","They were the same event","The Black Death happened in ancient Rome","The Great Famine happened in the 20th century"],0,"大饥荒主要发生于1315—1317年，黑死病在14世纪中期传播。","The Great Famine occurred mainly in 1315–1317; the Black Death spread in the mid-14th century."]
+]},
+{
+zh:"法国大革命",en:"The French Revolution",
+questions:[
+["法国大革命开始于哪一年？","In which year did the French Revolution begin?",["1789年","1492年","1666年","1918年"],["1789","1492","1666","1918"],0,"法国大革命始于1789年。","The French Revolution began in 1789."],
+["法国大革命前，法国社会分成多少个等级？","How many estates was French society traditionally divided into before the Revolution?",["三个等级","两个等级","五个等级","十个等级"],["Three estates","Two estates","Five estates","Ten estates"],0,"法国社会传统上分为三个等级。","French society was traditionally divided into three estates."],
+["攻占巴士底狱发生在哪一天？","When did the storming of the Bastille take place?",["1789年7月14日","1776年7月4日","1815年6月18日","1914年8月1日"],["14 July 1789","4 July 1776","18 June 1815","1 August 1914"],0,"攻占巴士底狱成为法国大革命的重要象征。","The storming of the Bastille became an important symbol of the Revolution."],
+["法国大革命传播了哪些重要思想？","Which important ideas did the French Revolution promote?",["自由、平等和博爱","绝对君主制","封建等级制度","殖民贸易垄断"],["Liberty, equality and fraternity","Absolute monarchy","Feudal hierarchy","Colonial trade monopoly"],0,"自由、平等和博爱是法国大革命的重要口号。","Liberty, equality and fraternity were important revolutionary ideals."]
+]},
+{
+zh:"工业革命",en:"The Industrial Revolution",
+questions:[
+["工业革命最早开始于哪个国家？","In which country did the Industrial Revolution begin?",["英国","法国","中国","西班牙"],["Britain","France","China","Spain"],0,"工业革命最早在18世纪的英国开始。","The Industrial Revolution first began in 18th-century Britain."],
+["工业革命的重要能源之一是什么？","What was an important energy source during the Industrial Revolution?",["煤炭","太阳能电池板","核能","天然气汽车"],["Coal","Solar panels","Nuclear energy","Gas-powered cars"],0,"煤炭为蒸汽机和工厂提供了重要能源。","Coal provided important energy for steam engines and factories."],
+["工业革命使生产方式发生了什么变化？","How did production change during the Industrial Revolution?",["机器和工厂生产增加","所有生产都回到家庭","工厂全部关闭","停止使用机器"],["Machine and factory production increased","All production returned home","All factories closed","Machines stopped being used"],0,"机器生产逐渐改变了传统手工业。","Machine production gradually changed traditional handcrafts."],
+["工业革命对城市产生了什么影响？","What was one effect of the Industrial Revolution on cities?",["城市人口和工厂数量增加","所有城市消失","城市停止发展","所有人搬到农村"],["Urban populations and factories grew","All cities disappeared","Cities stopped developing","Everyone moved to the countryside"],0,"许多人迁往城市寻找工厂工作。","Many people moved to cities to find factory work."]
+]},
+{
+zh:"英国运河建设",en:"British Canal Building",
+questions:[
+["英国为什么建设许多运河？","Why did Britain build many canals?",["运输煤炭和货物","用于飞机起飞","用于汽车比赛","用于发电站冷却"],["To transport coal and goods","For airplanes to take off","For car races","To cool power stations"],0,"运河让沉重货物的运输更加方便。","Canals made it easier to transport heavy goods."],
+["运河上的货物通常由什么船运输？","What carried goods along canals?",["运河船","潜水艇","飞机","帆船战舰"],["Canal boats","Submarines","Airplanes","Warships"],0,"运河船能够运输大量煤炭和原材料。","Canal boats could carry large amounts of coal and raw materials."],
+["运河建设对工业有什么帮助？","How did canals help industry?",["连接工厂、矿区和市场","让工厂停止生产","取代所有农田","减少货物运输"],["Connected factories, mines and markets","Stopped factories from producing","Replaced all farmland","Reduced goods transport"],0,"运河改善了工业原料和产品的运输。","Canals improved the transport of industrial materials and products."],
+["后来哪种交通方式逐渐与运河竞争？","Which transport system later competed with canals?",["铁路","马车","步行","滑雪"],["Railways","Horse walking paths","Walking","Skiing"],0,"铁路发展后，成为重要的货物运输方式。","As railways developed, they became an important way to transport goods."]
+]},
+{
+zh:"大英帝国",en:"The British Empire",
+questions:[
+["大英帝国曾经是什么？","What was the British Empire?",["拥有许多殖民地和海外领地的帝国","一个城市","一个贸易行会","一个科学组织"],["An empire with many colonies and overseas territories","A city","A trade guild","A scientific organization"],0,"大英帝国曾在世界多个地区拥有殖民地和领地。","The British Empire once had colonies and territories in many parts of the world."],
+["英国为什么发展海上力量？","Why did Britain develop its naval power?",["保护贸易和扩大海外影响力","发展内陆农业","建造铁路车站","减少海上运输"],["To protect trade and expand overseas influence","To develop inland farming","To build railway stations","To reduce sea transport"],0,"海军力量帮助英国保护海上贸易和海外利益。","Naval power helped Britain protect maritime trade and overseas interests."],
+["殖民地通常向帝国提供什么？","What did colonies often provide to an empire?",["原材料和贸易机会","电脑芯片","现代汽车","卫星通讯"],["Raw materials and trade opportunities","Computer chips","Modern cars","Satellite communications"],0,"殖民地经常被用于获取资源和发展贸易。","Colonies were often used to obtain resources and develop trade."],
+["大英帝国扩张对许多地区造成了什么影响？","What was one impact of British imperial expansion on many regions?",["政治、经济和社会发生变化","所有地区完全没有变化","工业革命立即结束","贸易全部消失"],["Political, economic and social changes","No changes anywhere","The Industrial Revolution immediately ended","All trade disappeared"],0,"帝国扩张改变了许多地区的政治和经济结构。","Imperial expansion changed political and economic structures in many regions."]
+]},
+{
+zh:"大西洋三角贸易",en:"Atlantic Triangular Trade",
+questions:[
+["大西洋三角贸易连接了哪些地区？","Which regions were connected by the Atlantic triangular trade?",["欧洲、非洲和美洲","亚洲、南极洲和欧洲","澳大利亚、亚洲和北极","只有欧洲和亚洲"],["Europe, Africa and the Americas","Asia, Antarctica and Europe","Australia, Asia and the Arctic","Only Europe and Asia"],0,"贸易网络连接欧洲、非洲和美洲。","The trading network connected Europe, Africa and the Americas."],
+["从非洲被强迫运往美洲的人主要是什么身份？","What was the status of many people forcibly transported from Africa to the Americas?",["被奴役的人","自由旅行者","殖民地官员","商船船长"],["Enslaved people","Free travelers","Colonial officials","Merchant ship captains"],0,"大量非洲人被强迫跨越大西洋并遭受奴役。","Many Africans were forcibly transported across the Atlantic and enslaved."],
+["美洲向欧洲出口的重要商品包括什么？","Which goods from the Americas were important exports to Europe?",["糖和烟草","电脑和手机","汽车和飞机","石油钻井平台"],["Sugar and tobacco","Computers and phones","Cars and airplanes","Oil platforms"],0,"糖、烟草等商品是大西洋贸易的重要货物。","Sugar and tobacco were important goods in Atlantic trade."],
+["三角贸易最严重的人道主义问题是什么？","What was the most serious humanitarian issue of the triangular trade?",["奴隶制和强迫劳动","缺少铁路","没有蒸汽机","缺少运河"],["Slavery and forced labor","A lack of railways","No steam engines","A lack of canals"],0,"三角贸易与残酷的奴隶制度和强迫劳动密切相关。","Triangular trade was closely linked to slavery and forced labor."]
+]}
+];
+
+const words={
+zh:{
+title:"欧洲历史大冒险",subtitle:"从中世纪到工业革命 · 历史闯关挑战",
+welcome:"欢迎来到欧洲历史大冒险！",
+intro:"通过9个历史关卡，探索欧洲历史。每关4道题，答对问题获得星星！",
+progress:"总体进度",wrong:"错题本",reset:"重置进度",
+question:"第",of:"题，共",next:"下一题",home:"返回关卡",
+correct:"回答正确！",incorrect:"再接再厉！",
+finish:"关卡完成！",score:"答对",outof:"共4题",
+perfect:"太棒了！全部答对！",good:"做得不错，继续加油！",
+retry:"再试一次也没关系！",empty:"还没有错题，继续保持！",
+clear:"你确定要重置所有进度和错题记录吗？",
+saved:"进度已保存！",stage:"关卡"
+},
+en:{
+title:"European History Quest",subtitle:"From the Middle Ages to the Industrial Revolution",
+welcome:"Welcome to European History Quest!",
+intro:"Explore European history through 9 stages. Answer 4 questions in each stage and earn stars!",
+progress:"Overall Progress",wrong:"Wrong Answer Book",reset:"Reset Progress",
+question:"Question",of:"of 4",next:"Next Question",home:"Back to Stages",
+correct:"Correct answer!",incorrect:"Keep trying!",
+finish:"Stage Completed!",score:"Correct",outof:"out of 4",
+perfect:"Amazing! All answers correct!",good:"Well done! Keep going!",
+retry:"Don't give up! Try again!",empty:"No wrong answers yet. Great job!",
+clear:"Are you sure you want to reset all progress and wrong answers?",
+saved:"Progress saved!",stage:"Stage"
+}
+};
+
+let lang="zh",stageIndex=0,qIndex=0,score=0,wrongThis=[],wrongBook=[];
+let completed=JSON.parse(localStorage.getItem("ehq_completed")||"{}");
+let wrongSaved=JSON.parse(localStorage.getItem("ehq_wrong")||"[]");
+
+function save(){
+localStorage.setItem("ehq_completed",JSON.stringify(completed));
+localStorage.setItem("ehq_wrong",JSON.stringify(wrongSaved));
+}
+function setLang(l){lang=l;renderHome();}
+function show(id){
+["home","quiz","result","wrongPage"].forEach(x=>document.getElementById(x).classList.add("hidden"));
+document.getElementById(id).classList.remove("hidden");
+}
+function renderHome(){
+const w=words[lang];
+document.documentElement.lang=lang;
+document.getElementById("title").textContent=w.title;
+document.getElementById("subtitle").textContent=w.subtitle;
+document.getElementById("welcome").textContent=w.welcome;
+document.getElementById("intro").textContent=w.intro;
+document.getElementById("wrongBtn").textContent=w.wrong;
+document.getElementById("resetBtn").textContent=w.reset;
+document.getElementById("homeBtn").textContent=w.home;
+document.getElementById("resultHome").textContent=w.home;
+document.getElementById("wrongHome").textContent=w.home;
+document.getElementById("wrongTitle").textContent=w.wrong;
+let done=Object.keys(completed).filter(k=>completed[k]>=0).length;
+document.getElementById("progressText").textContent=w.progress+": "+done+" / 9";
+document.getElementById("starText").textContent="⭐ "+Object.values(completed).reduce((a,b)=>a+b,0);
+document.getElementById("totalBar").style.width=(done/9*100)+"%";
+let html="";
+stages.forEach((s,i)=>{
+let unlocked=i===0||completed[i-1]!==undefined;
+let stars=completed[i]===undefined?"☆☆☆":"⭐".repeat(completed[i])+"☆".repeat(3-completed[i]);
+html+=`<button class="stage" ${unlocked?"":"disabled"} onclick="startStage(${i})">
+<strong>${i+1}. ${s[lang]}</strong><small>${stars} · ${unlocked?"▶":"🔒"}</small></button>`;
+});
+document.getElementById("stages").innerHTML=html;
+show("home");
+}
+function startStage(i){
+stageIndex=i;qIndex=0;score=0;wrongThis=[];
+show("quiz");renderQuestion();
+}
+function renderQuestion(){
+let s=stages[stageIndex],q=s.questions[qIndex],w=words[lang];
+document.getElementById("stageName").textContent=(stageIndex+1)+". "+s[lang];
+document.getElementById("questionCount").textContent=w.question+" "+(qIndex+1)+" "+w.of;
+document.getElementById("questionBar").style.width=((qIndex+1)/4*100)+"%";
+document.getElementById("question").textContent=q[lang==="zh"?0:1];
+let choices=q[lang==="zh"?2:3];
+document.getElementById("options").innerHTML=choices.map((c,i)=>
+`<button class="option" onclick="answer(${i})">${String.fromCharCode(65+i)}. ${c}</button>`).join("");
+document.getElementById("feedback").classList.add("hidden");
+document.getElementById("nextBtn").classList.add("hidden");
+}
+function answer(i){
+let q=stages[stageIndex].questions[qIndex];
+let right=q[4]===i;
+let buttons=document.querySelectorAll(".option");
+buttons.forEach((b,n)=>{
+b.disabled=true;
+if(n===q[4])b.classList.add("correct");
+if(n===i&&!right)b.classList.add("wrong");
+});
+if(right)score++;
+else{
+wrongThis.push(qIndex);
+wrongSaved.push({stage:stageIndex,q:qIndex});
+save();
+}
+let f=document.getElementById("feedback");
+f.classList.remove("hidden");
+f.innerHTML="<strong>"+(right?words[lang].correct:words[lang].incorrect)+"</strong><br>"+(lang==="zh"?q[5]:q[6]);
+document.getElementById("nextBtn").textContent=qIndex===3?words[lang].finish:words[lang].next;
+document.getElementById("nextBtn").classList.remove("hidden");
+}
+function nextQuestion(){
+if(qIndex<3){qIndex++;renderQuestion();}
+else finishStage();
+}
+function finishStage(){
+let stars=score===4?3:score>=3?2:score>=2?1:0;
+if(completed[stageIndex]===undefined||stars>completed[stageIndex])completed[stageIndex]=stars;
+save();
+document.getElementById("resultTitle").textContent=words[lang].finish;
+document.getElementById("resultStars").textContent="⭐".repeat(stars)+"☆".repeat(3-stars);
+document.getElementById("resultScore").textContent=words[lang].score+": "+score+" "+words[lang].outof;
+document.getElementById("resultMessage").textContent=score===4?words[lang].perfect:score>=2?words[lang].good:words[lang].retry;
+show("result");
+}
+function goHome(){renderHome();}
+function showWrong(){
+let w=words[lang],list=document.getElementById("wrongList");
+if(!wrongSaved.length){list.textContent=w.empty;}
+else{
+list.innerHTML=wrongSaved.map(item=>{
+let q=stages[item.stage].questions[item.q];
+return `<div class="explain"><strong>${stages[item.stage][lang]}</strong><br>${q[lang==="zh"?0:1]}<br><span class="muted">${lang==="zh"?"正确答案：":"Correct answer: "}${q[lang==="zh"?2:3][q[4]]}</span></div>`;
+}).join("");
+}
+show("wrongPage");
+}
+function resetGame(){
+if(confirm(words[lang].clear)){
+completed={};wrongSaved=[];save();renderHome();
+}
+}
+renderHome();
+</script>
+</body>
+</html>
